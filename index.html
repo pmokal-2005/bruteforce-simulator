@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>index.html</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #0d1117;
+            color: white;
+            text-align: center;
+            padding: 40px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 10px;
+            font-size: 16px;
+            width: 250px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin: 5px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .start { background-color: green; color: white; }
+        .stop { background-color: red; color: white; }
+
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+        }
+
+        .warning {
+            color: yellow;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Brute Force Attack Simulator (Up to 10 Characters)</h1>
+<p class="warning">⚠ Educational Use Only - Local Simulation</p>
+
+<input type="password" id="passwordInput" placeholder="Enter password (max 10 chars)">
+<br>
+<button class="start" onclick="startAttack()">Start</button>
+<button class="stop" onclick="stopAttack()">Stop</button>
+
+<div id="result"></div>
+
+<script>
+let characters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*";let attemptCount = 0;
+let interval;
+let startTime;
+let currentGuess = "";
+
+function* generateCombinations(maxLength) {
+    let chars = characters;
+    function* helper(prefix, length) {
+        if (prefix.length === length) {
+            yield prefix;
+            return;
+        }
+        for (let i = 0; i < chars.length; i++) {
+            yield* helper(prefix + chars[i], length);
+        }
+    }
+    for (let len = 1; len <= maxLength; len++) {
+        yield* helper("", len);
+    }
+}
+
+function startAttack() {
+    let password = document.getElementById("passwordInput").value;
+    
+    if (password.length > 10) {
+        alert("Password must be maximum 10 characters.");
+        return;
+    }
+
+    attemptCount = 0;
+    startTime = new Date().getTime();
+
+    let generator = generateCombinations(10);
+
+    interval = setInterval(() => {
+        let next = generator.next();
+        if (next.done) {
+            document.getElementById("result").innerHTML = 
+                "Password not found.";
+            clearInterval(interval);
+            return;
+        }
+
+        currentGuess = next.value;
+        attemptCount++;
+
+        if (currentGuess === password) {
+            let endTime = new Date().getTime();
+            let timeTaken = (endTime - startTime) / 1000;
+
+            document.getElementById("result").innerHTML =
+                "Password Cracked!<br>" +
+                "Password: " + currentGuess + "<br>" +
+                "Attempts: " + attemptCount + "<br>" +
+                "Time Taken: " + timeTaken + " seconds";
+
+            clearInterval(interval);
+        }
+
+        if (attemptCount % 5000 === 0) {
+            document.getElementById("result").innerHTML =
+                "Trying...<br>" +
+                "Current Guess: " + currentGuess + "<br>" +
+                "Attempts: " + attemptCount;
+        }
+
+    }, 1);
+}
+
+function stopAttack() {
+    clearInterval(interval);
+    document.getElementById("result").innerHTML =
+        "Attack stopped manually.<br>" +
+        "Attempts made: " + attemptCount;
+}
+</script>
+
+</body>
+</html>
